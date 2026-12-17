@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'none'; form-action 'none'">
+<title>タンゴチョウ｜英単語を読み上げつきのカード・4択・スペル・聞き取りで覚え、忘れかけたころにもう一度出す（間隔反復）。自分の単語帳も</title>
+<meta name="description" content="中学で習う英単語約240語（学年・品詞・例文つき）と、自分で作る単語帳（貼りつけ・CSV読みこみ）。学び方は「カード（めくる）」「4択（英→日・日→英）」「スペル（文字をならべる／キーボード）」「リスニング（聞いて選ぶ）」。答えのたびに次に出す日を決める間隔反復で、今日復習する単語を自動でえらびます。英語は端末の音声で読み上げ（速さ・アメリカ／イギリス）。覚えた数・連続日数の記録、単語テストの印刷（英→日・日→英、解答つき）。">
+<meta name="theme-color" content="#0891b2">
+<meta property="og:title" content="タンゴチョウ｜英単語を読み上げつきのカード・4択・スペル・聞き取りで覚え、忘れかけたころにもう一度出す（間隔反復）。自分の単語帳も">
+<meta property="og:type" content="website">
+<meta property="og:description" content="中学で習う英単語約240語（学年・品詞・例文つき）と、自分で作る単語帳（貼りつけ・CSV読みこみ）。学び方は「カード（めくる）」「4択（英→日・日→英）」「スペル（文字をならべる／キーボード）」「リスニング（聞いて選ぶ）」。答えのたびに次に出す日を決める間隔反復で、今日復習する単語を自動でえらびます。英語は端末の音声で読み上げ（速さ・アメリカ／イギリス）。覚えた数・連続日数の記録、単語テストの印刷（英→日・日→英、解答つき）。">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="タンゴチョウ">
+<style id="pagecss">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+:root{--a:#0891b2}
+:root{
+  --bg:#f4f6f8; --card:#fff; --text:#1f2a30; --muted:#67757d; --line:#e0e6ea; --line2:#bccad2;
+  --a3:color-mix(in srgb,var(--a) 13%,#fff); --a2:color-mix(in srgb,var(--a) 78%,#000);
+  --r:#e0453a; --b:#2f6fd6; --o:#f08a24; --g:#22a06b;
+  --shadow:0 6px 24px rgba(20,40,60,.08); --rad:18px;
+  --font:ui-rounded,"Hiragino Maru Gothic ProN","Hiragino Sans","Zen Maru Gothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1417;--card:#181f23;--text:#e5ecef;--muted:#98a6ad;--line:#2a3439;--line2:#45535a;
+    --a3:color-mix(in srgb,var(--a) 22%,#181f23);--a2:color-mix(in srgb,var(--a) 60%,#fff);--shadow:0 6px 24px rgba(0,0,0,.4)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hide{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:10px 14px calc(60px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;gap:10px;padding:6px 2px 10px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:21px;cursor:pointer}
+.logo .ic{width:40px;height:40px;border-radius:12px;background:var(--a);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:900;flex:none;font-family:"Hiragino Sans",sans-serif}
+.logo small{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{flex:none;padding:9px 15px;border-radius:999px;font-weight:800;background:var(--card);border:2px solid var(--line);color:var(--muted)}
+nav.tabs button.on{background:var(--a);border-color:var(--a);color:#fff}
+.card{background:var(--card);border-radius:var(--rad);box-shadow:var(--shadow);padding:16px 18px;margin:0 0 14px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.card h2 .sub{font-size:12.5px;color:var(--muted);font-weight:700}
+.card h2 .r{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.card h3{font-size:15px;margin:14px 0 6px}
+.muted{color:var(--muted)}.small{font-size:13px}.b{font-weight:800}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-weight:800;font-size:13.5px;margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:999px;font-weight:800;background:var(--a3);color:var(--a2);white-space:nowrap;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.main{background:var(--a);color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--a) 30%,transparent)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--text)}
+.btn.sm{padding:6px 12px;font-size:13.5px}
+.btn.warn{background:var(--r);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+.chip.on{background:var(--a);border-color:var(--a);color:#fff}
+.chip.sm{padding:3px 9px;font-size:12.5px}
+.seg{display:inline-flex;background:var(--bg);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap;border:1px solid var(--line)}
+.seg button{padding:6px 11px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--a2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.inp{border:2px solid var(--line);border-radius:11px;padding:7px 10px;background:var(--card);min-width:0}
+.inp:focus{outline:none;border-color:var(--a)}
+.w100{width:100%}.w4{width:4.5em}.w6{width:6.5em}.w9{width:9.5em}.w12{width:13em}.w16{width:17em}
+input[type=date].inp{width:10.2em;padding:6px 6px}
+input[type=time].inp{width:7em;padding:6px 6px}
+textarea.inp{width:100%;min-height:110px;resize:vertical;line-height:1.6}
+.fld{display:block;margin:0 0 10px}
+.fld>span{display:block;font-weight:800;font-size:13px;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.ck{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.ck input{width:18px;height:18px;accent-color:var(--a)}
+.xbtn{width:30px;height:30px;border-radius:50%;color:var(--muted);font-weight:900;flex:none}
+.xbtn:hover{background:#ffe3e7;color:var(--r)}
+.note{background:var(--a3);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+.warnbox{background:#fff3e0;color:#8a4b00;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;margin:0 0 12px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a12;color:#ffcf8a}}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.badge.on{background:var(--a3);color:var(--a2);border-color:transparent}
+.tblw{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.t th,.t td{border:1px solid var(--line);padding:5px 8px;font-size:14px;vertical-align:middle}
+.t th{background:var(--bg);font-size:13px;text-align:left}
+.t td.n,.t th.n{text-align:center}
+.t input.inp{padding:4px 6px;border-radius:8px}
+.empty{padding:28px 10px;text-align:center;color:var(--muted);font-weight:700}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:0 0 14px}
+.stat>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:800}
+footer{margin-top:20px;text-align:center}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--card);color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,20,30,.45)}
+.dlg-h{padding:14px 18px;font-weight:900;font-size:17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dlg-b{padding:14px 18px;max-height:70vh;overflow:auto}
+.dlg-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,120px);background:#1f2a30;color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;transition:transform .25s;z-index:99;display:flex;gap:10px;align-items:center;max-width:92vw}
+#toast.on{transform:translate(-50%,0)}
+#toast button{color:#9ee7ff;font-weight:900}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  .wrap,dialog,#toast{display:none!important}
+  #print{display:block;color:#000;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+}
+@media (max-width:560px){.card{padding:14px 12px}.logo{font-size:19px}}
+
+/* ===== このアプリ ===== */
+.flash{background:#fff;border-radius:20px;border:2px solid var(--line);min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:20px;text-align:center;user-select:none}
+.flash .en{font-size:46px;font-weight:900;letter-spacing:1px}
+.flash .ja{font-size:28px;font-weight:800;color:var(--a)}
+.flash .ex{font-size:16px;color:#475569;margin-top:8px}
+.grade{display:flex;gap:8px;justify-content:center;margin-top:12px}.grade button{min-width:110px;font-size:17px;padding:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.opts button{font-size:19px;padding:12px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.tiles button{width:48px;height:48px;font-size:22px;font-weight:800;border-radius:10px}
+.slots{display:flex;gap:4px;justify-content:center;min-height:56px;flex-wrap:wrap}.slots span{width:40px;height:52px;border-bottom:3px solid #94a3b8;font-size:30px;font-weight:900;text-align:center;line-height:52px}
+.stat{display:flex;gap:10px;flex-wrap:wrap}.stat>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center}.stat b{font-size:26px;color:var(--a);display:block}
+.wl{max-height:56vh;overflow:auto}.wl table{width:100%;border-collapse:collapse}.wl td{border-bottom:1px solid var(--line);padding:5px 6px}
+.box{display:inline-block;min-width:22px;text-align:center;border-radius:6px;font-size:12px;font-weight:800;padding:1px 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" id="logo"><div class="ic">Aa</div><div>タンゴチョウ<small>英単語帳</small></div></div>
+    <div class="hdr-r" id="hdrR"></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="main"></main>
+  <footer class="small muted">データはこの端末（ブラウザ）の中だけに保存され、どこにも送信されません。ときどき「バックアップ」から書き出しを。</footer>
+</div>
+<div id="print"></div>
+<dialog id="dlg"></dialog>
+<div id="toast"><span id="toastMsg"></span><button id="toastBtn" class="hide"></button></div>
+<script>
+'use strict';
+/* ===== 共通の道具（_app-shell/base.js から入れたもの） ===== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+const pad2=n=>String(n).padStart(2,'0');
+const WD='日月火水木金土';
+const ymd=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const parseD=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const jpD=s=>{if(!s)return '';const d=parseD(s);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+let toastT;
+function toast(msg,btn,fn){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');
+  if(btn){b.textContent=btn;b.classList.remove('hide');b.onclick=()=>{t.classList.remove('on');fn&&fn()}}else b.classList.add('hide');
+  t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),btn?6000:2200)}
+function download(name,text,type='application/json'){const blob=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csvCell(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function downloadCSV(name,rows){download(name,'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function pickFile(accept){return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept=accept||'';
+  i.onchange=()=>{const f=i.files[0];if(!f)return res(null);const r=new FileReader();r.onload=()=>res({name:f.name,text:r.result});r.readAsText(f)};i.click()})}
+/* ダイアログ：html を出して、ボタンの data-v を返す */
+function dialogOpen(title,body,buttons=[['閉じる','ghost','close']],onOpen){
+  return new Promise(res=>{const d=$('#dlg');
+    d.innerHTML=`<div class="dlg-h">${title}</div><div class="dlg-b">${body}</div><div class="dlg-f">${buttons.map(([t,c,v])=>`<button class="btn ${c}" data-v="${v}">${t}</button>`).join('')}</div>`;
+    d.onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.parentElement.classList.contains('dlg-f')){const bi=[...b.parentElement.children].indexOf(b);const v=buttons[bi]&&buttons[bi][2]!==undefined?buttons[bi][2]:b.dataset.v;const data={};$$('[name]',d).forEach(el=>data[el.name]=el.type==='checkbox'?el.checked:el.value);d.close();res({v,data})}};
+    d.oncancel=()=>res({v:'close',data:{}});
+    d.showModal();onOpen&&onOpen(d)})}
+async function confirmBox(msg,ok='OK',cls='main'){const r=await dialogOpen('確認',`<div style="white-space:pre-wrap;font-weight:700">${esc(msg)}</div>`,[['やめる','ghost','no'],[ok,cls,'yes']]);return r.v==='yes'}
+/* 印刷：#print に html を入れて印刷 */
+function printHTML(html,page='A4 portrait',margin='10mm'){
+  $('#print').innerHTML=html;let st=$('#pagecss');if(!st){st=document.createElement('style');st.id='pagecss';document.head.appendChild(st)}
+  st.textContent=`@page{size:${page};margin:${margin}}`;setTimeout(()=>window.print(),80)}
+/* 名簿の貼り付けを1行1人に（番号・タブ・カンマ区切りでもOK） */
+function parseRoster(text){return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+  const cells=l.split(/\t|,|，/).map(s=>s.trim()).filter(Boolean);let no='',name=cells[0]||'';
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){no=cells[0];name=cells[1]}else{const m=l.match(/^(\d+)[\s.．、:：]+(.+)$/);if(m){no=m[1];name=m[2].trim()}}
+  return {no:no||String(i+1),name}}).filter(r=>r.name)}
+function registerSW(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* ===== このアプリ ===== */
+/* ===== 共通：リンク圧縮・コピー・カメラでQR読み取り ===== */
+async function pack(obj){const s=JSON.stringify(obj);try{const cs=new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());let b='';buf.forEach(x=>b+=String.fromCharCode(x));return 'z'+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){return 'j'+btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}}
+async function unpack(t){const k=t[0];const b=atob(t.slice(1).replace(/-/g,'+').replace(/_/g,'/'));if(k==='j')return JSON.parse(decodeURIComponent(escape(b)));const u=Uint8Array.from(b,c=>c.charCodeAt(0));const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text())}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'コピーしました')}catch(e){dialogOpen('コピーしてください',`<textarea class="inp" style="min-height:140px;width:100%" readonly>${esc(t)}</textarea>`)}}
+const SCAN={stream:null,timer:null,det:null,busy:false,cv:document.createElement('canvas'),last:{}};
+async function scanStart(video,onText){try{if('BarcodeDetector'in window){try{const f=await BarcodeDetector.getSupportedFormats();if(f.includes('qr_code'))SCAN.det=new BarcodeDetector({formats:['qr_code']})}catch(e){SCAN.det=null}}
+ SCAN.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:960}},audio:false});video.srcObject=SCAN.stream;video.setAttribute('playsinline','');video.muted=true;await video.play();
+ SCAN.timer=setInterval(async()=>{if(SCAN.busy||video.readyState<2)return;SCAN.busy=true;try{let t=null;if(SCAN.det){try{const r=await SCAN.det.detect(video);if(r&&r[0])t=r[0].rawValue}catch(e){SCAN.det=null}}
+  if(t==null&&typeof QRD!=='undefined'){const W=Math.min(720,video.videoWidth),H=Math.round(video.videoHeight*W/video.videoWidth);SCAN.cv.width=W;SCAN.cv.height=H;const c=SCAN.cv.getContext('2d',{willReadFrequently:true});c.drawImage(video,0,0,W,H);t=QRD.decode(c.getImageData(0,0,W,H))}
+  if(t){const now=Date.now();if(!SCAN.last[t]||now-SCAN.last[t]>4000){SCAN.last[t]=now;onText(t)}}}finally{SCAN.busy=false}},200);return true}catch(e){toast('カメラを使えませんでした：'+(e.name==='NotAllowedError'?'カメラの使用を許可してください':e.message));scanStop();return false}}
+function scanStop(){clearInterval(SCAN.timer);SCAN.timer=null;if(SCAN.stream)SCAN.stream.getTracks().forEach(t=>t.stop());SCAN.stream=null}
+function shareURL(key,code){return location.href.split('#')[0].split('?')[0]+'#'+key+'='+code}
+
+const KEY='tango-chou.v1';
+// 英語|日本語|品詞|学年|例文
+const RAW=`apple|りんご|名|1|I eat an apple every morning.
+book|本|名|1|This is my book.
+cat|ねこ|名|1|I have a cat.
+dog|犬|名|1|My dog is very big.
+school|学校|名|1|I go to school by bus.
+friend|友だち|名|1|She is my best friend.
+teacher|先生|名|1|Mr. Sato is our teacher.
+student|生徒|名|1|I am a student.
+family|家族|名|1|I love my family.
+father|父|名|1|My father is a doctor.
+mother|母|名|1|My mother likes music.
+brother|兄・弟|名|1|I have two brothers.
+sister|姉・妹|名|1|My sister plays the piano.
+house|家|名|1|This is my house.
+room|部屋|名|1|My room is small.
+water|水|名|1|Can I have some water?
+music|音楽|名|1|I like music very much.
+sport|スポーツ|名|1|What sport do you like?
+morning|朝|名|1|I get up early in the morning.
+evening|夕方・晩|名|1|I watch TV in the evening.
+night|夜|名|1|Good night.
+day|日|名|1|Have a nice day.
+week|週|名|1|I play tennis every week.
+year|年|名|1|I am thirteen years old.
+color|色|名|1|What color do you like?
+name|名前|名|1|What is your name?
+city|都市・市|名|1|Tokyo is a big city.
+country|国|名|1|Japan is a beautiful country.
+library|図書館|名|1|I study in the library.
+park|公園|名|1|Let's go to the park.
+breakfast|朝食|名|1|I have breakfast at seven.
+lunch|昼食|名|1|We eat lunch at school.
+dinner|夕食|名|1|Dinner is ready.
+picture|絵・写真|名|1|Look at this picture.
+song|歌|名|1|This song is popular.
+game|ゲーム・試合|名|1|Let's play a game.
+question|質問|名|1|Can I ask a question?
+answer|答え|名|1|Do you know the answer?
+window|窓|名|1|Please open the window.
+door|ドア|名|1|Close the door, please.
+desk|机|名|1|My bag is on the desk.
+bag|かばん|名|1|This bag is heavy.
+flower|花|名|1|These flowers are pretty.
+tree|木|名|1|There is a big tree.
+bird|鳥|名|1|A bird is singing.
+fish|魚|名|1|I like fish.
+time|時間|名|1|What time is it?
+play|（スポーツを）する・遊ぶ|動|1|I play soccer.
+like|好きだ|動|1|I like dogs.
+have|持っている・食べる|動|1|I have a pen.
+go|行く|動|1|I go to school.
+come|来る|動|1|Come here, please.
+eat|食べる|動|1|I eat rice.
+drink|飲む|動|1|I drink milk.
+study|勉強する|動|1|I study English.
+read|読む|動|1|I read books.
+write|書く|動|1|Write your name here.
+speak|話す|動|1|Do you speak English?
+listen|聞く|動|1|Listen to me.
+watch|見る（じっと）|動|1|I watch TV.
+see|見える・会う|動|1|See you tomorrow.
+look|見る（目を向ける）|動|1|Look at the board.
+know|知っている|動|1|I know him.
+want|ほしい|動|1|I want a new bike.
+make|作る|動|1|I make lunch.
+use|使う|動|1|Can I use your pen?
+help|手伝う・助ける|動|1|Can you help me?
+live|住む|動|1|I live in Osaka.
+walk|歩く|動|1|I walk to school.
+run|走る|動|1|He runs fast.
+swim|泳ぐ|動|1|I can swim.
+sing|歌う|動|1|She sings well.
+cook|料理する|動|1|My father cooks dinner.
+clean|そうじする|動|1|I clean my room.
+open|開ける|動|1|Open your textbook.
+close|閉める|動|1|Close your eyes.
+big|大きい|形|1|This dog is big.
+small|小さい|形|1|My room is small.
+new|新しい|形|1|This is a new car.
+old|古い・年をとった|形|1|This house is old.
+good|よい|形|1|That's a good idea.
+nice|すてきな|形|1|Nice to meet you.
+happy|幸せな・うれしい|形|1|I am happy.
+busy|いそがしい|形|1|I am busy today.
+hungry|おなかがすいた|形|1|I am hungry.
+tired|つかれた|形|1|I am tired.
+beautiful|美しい|形|1|What a beautiful flower!
+favorite|お気に入りの|形|1|My favorite food is curry.
+long|長い|形|1|She has long hair.
+short|短い|形|1|The movie is short.
+hot|暑い・熱い|形|1|It is hot today.
+cold|寒い・冷たい|形|1|It is cold in winter.
+fast|速く・速い|副|1|He runs fast.
+well|じょうずに|副|1|She speaks English well.
+often|よく・しばしば|副|1|I often go to the park.
+usually|ふつう・たいてい|副|1|I usually get up at six.
+always|いつも|副|1|He is always kind.
+sometimes|ときどき|副|1|I sometimes cook.
+very|とても|副|1|It is very cold.
+here|ここに|副|1|Come here.
+there|そこに|副|1|I went there.
+today|今日|副|1|It is sunny today.
+tomorrow|明日|副|1|See you tomorrow.
+yesterday|昨日|副|2|I went to the zoo yesterday.
+weather|天気|名|2|How is the weather?
+vacation|休暇|名|2|I enjoyed my summer vacation.
+trip|旅行|名|2|We went on a school trip.
+future|未来・将来|名|2|What do you want to be in the future?
+dream|夢|名|2|My dream is to be a doctor.
+job|仕事|名|2|My job is fun.
+idea|考え|名|2|That's a good idea.
+problem|問題|名|2|No problem.
+history|歴史|名|2|I am interested in history.
+culture|文化|名|2|I want to learn about Japanese culture.
+festival|祭り|名|2|We enjoyed the summer festival.
+museum|博物館・美術館|名|2|Let's visit the museum.
+station|駅|名|2|Where is the station?
+hospital|病院|名|2|He is in the hospital.
+money|お金|名|2|I don't have much money.
+present|プレゼント|名|2|This is a present for you.
+volunteer|ボランティア|名|2|I want to do volunteer work.
+experience|経験|名|2|It was a good experience.
+environment|環境|名|2|We must protect the environment.
+language|言語|名|2|How many languages can you speak?
+information|情報|名|2|I got information on the Internet.
+member|一員・部員|名|2|I am a member of the tennis team.
+practice|練習（する）|名|2|We practice every day.
+example|例|名|2|For example, I like apples.
+world|世界|名|2|I want to travel around the world.
+nature|自然|名|2|I love nature.
+remember|覚えている・思い出す|動|2|I remember his name.
+forget|忘れる|動|2|Don't forget your homework.
+visit|訪れる|動|2|I visited Kyoto last year.
+enjoy|楽しむ|動|2|I enjoyed the party.
+learn|学ぶ・身につける|動|2|I learn a lot from him.
+teach|教える|動|2|She teaches math.
+leave|去る・出発する・残す|動|2|I leave home at seven.
+arrive|到着する|動|2|We arrived at the station.
+buy|買う|動|2|I bought a new bag.
+sell|売る|動|2|They sell fruit.
+send|送る|動|2|I sent him an e-mail.
+tell|伝える・言う|動|2|Tell me about your family.
+think|思う・考える|動|2|I think so too.
+feel|感じる|動|2|I feel happy.
+become|〜になる|動|2|He became a teacher.
+begin|始める・始まる|動|2|The class begins at nine.
+finish|終える|動|2|I finished my homework.
+decide|決める|動|2|I decided to study abroad.
+try|やってみる|動|2|Try again.
+hope|望む|動|2|I hope you like it.
+answer|答える|動|2|Please answer the question.
+carry|運ぶ|動|2|I carried the box.
+find|見つける|動|2|I found my key.
+lose|失う・負ける|動|2|We lost the game.
+win|勝つ|動|2|We won the game.
+important|重要な|形|2|This is very important.
+interesting|おもしろい（興味深い）|形|2|This book is interesting.
+difficult|難しい|形|2|The test was difficult.
+easy|簡単な|形|2|This question is easy.
+popular|人気のある|形|2|This song is popular.
+famous|有名な|形|2|He is a famous singer.
+different|ちがった|形|2|We have different ideas.
+same|同じ|形|2|We are in the same class.
+useful|役に立つ|形|2|This dictionary is useful.
+kind|親切な|形|2|She is kind to everyone.
+careful|注意深い|形|2|Be careful.
+dangerous|危険な|形|2|It is dangerous to swim here.
+free|ひまな・無料の|形|2|Are you free tomorrow?
+sure|確かな|形|2|Are you sure?
+sick|病気の|形|2|He is sick in bed.
+early|早く・早い|副|2|I got up early.
+late|おそく・おそい|副|2|Don't be late.
+again|再び|副|2|Please say it again.
+together|いっしょに|副|2|Let's go together.
+already|すでに|副|2|I have already finished it.
+abroad|外国に|副|2|I want to study abroad.
+because|なぜなら〜だから|接|2|I stayed home because it was raining.
+if|もし〜なら|接|2|If you are free, let's go.
+when|〜するとき|接|2|When I was a child, I lived here.
+communicate|意思を伝え合う|動|3|We communicate in English.
+understand|理解する|動|3|I understand your feelings.
+protect|守る|動|3|We should protect animals.
+reduce|減らす|動|3|We must reduce waste.
+invent|発明する|動|3|Who invented the telephone?
+develop|発達させる|動|3|The city developed quickly.
+believe|信じる|動|3|I believe you.
+choose|選ぶ|動|3|Choose one from these.
+explain|説明する|動|3|Please explain it again.
+share|分け合う・共有する|動|3|Let's share the cake.
+solve|解決する|動|3|We solved the problem.
+continue|続ける|動|3|Please continue.
+save|救う・節約する|動|3|We can save energy.
+grow|育てる・成長する|動|3|We grow vegetables.
+introduce|紹介する|動|3|Let me introduce myself.
+support|支える|動|3|My family supports me.
+express|表現する|動|3|Express your ideas.
+happen|起こる|動|3|What happened?
+experience|経験する|動|3|I experienced a big earthquake.
+discover|発見する|動|3|He discovered a new star.
+society|社会|名|3|We live in a global society.
+energy|エネルギー|名|3|We should save energy.
+technology|科学技術|名|3|Technology is changing our lives.
+peace|平和|名|3|We hope for world peace.
+war|戦争|名|3|War is terrible.
+earthquake|地震|名|3|There was a big earthquake.
+disaster|災害|名|3|We must prepare for disasters.
+resource|資源|名|3|Water is an important resource.
+difference|ちがい|名|3|What is the difference?
+reason|理由|名|3|Tell me the reason.
+opinion|意見|名|3|In my opinion, it is good.
+message|伝言・メッセージ|名|3|I got a message from him.
+chance|機会|名|3|This is a good chance.
+goal|目標|名|3|My goal is to win.
+effort|努力|名|3|Your effort will help you.
+plastic|プラスチック|名|3|Don't use too much plastic.
+garbage|ごみ|名|3|Don't throw away garbage here.
+local|地元の|形|3|Buy local food.
+global|地球規模の|形|3|Global warming is a big problem.
+necessary|必要な|形|3|Water is necessary for life.
+possible|可能な|形|3|Is it possible?
+impossible|不可能な|形|3|Nothing is impossible.
+traditional|伝統的な|形|3|Kabuki is a traditional art.
+convenient|便利な|形|3|This shop is convenient.
+serious|深刻な・まじめな|形|3|It is a serious problem.
+safe|安全な|形|3|This place is safe.
+proud|誇りに思う|形|3|I am proud of you.
+excited|わくわくした|形|3|I was excited.
+surprised|おどろいた|形|3|I was surprised at the news.
+international|国際的な|形|3|English is an international language.
+however|しかしながら|副|3|However, it was difficult.
+probably|たぶん|副|3|It will probably rain.
+especially|特に|副|3|I like fruit, especially apples.
+actually|実際に|副|3|Actually, I didn't know.
+finally|最後に・ついに|副|3|Finally, we won.
+although|〜だけれども|接|3|Although it was cold, we went out.
+until|〜まで|接|3|Wait until I come.`;
+const BASE=RAW.split('\n').map((l,i)=>{const a=l.split('|');return {id:'b'+i,en:a[0],ja:a[1],pos:a[2],g:+a[3],ex:a[4]||''}});
+function defaults(){return {v:1,tab:'study',deck:'g1',mode:'card',custom:[],srs:{},rate:.9,accent:'en-US',days:{},auto:true}}
+let S=defaults();try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.v===1)S={...defaults(),...j}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const ALL=()=>[...BASE,...S.custom];
+const DECKS=()=>[['g1','中1'],['g2','中2'],['g3','中3'],['all','中学すべて'],...(S.custom.length?[['my','自分の単語帳']]:[])];
+const deck=()=>{const d=S.deck;if(d==='my')return S.custom;if(d==='all')return BASE;return BASE.filter(w=>'g'+w.g===d)};
+// ===== 間隔反復（ライトナー式＋日付） =====
+const today=()=>ymd(new Date());
+const INTV=[0,1,2,4,7,15,30,60];
+function rec(w){return S.srs[w.id]||{box:0,due:null,n:0,ok:0}}
+function grade(w,ok){const r=rec(w);r.n++;if(ok){r.ok++;r.box=Math.min(7,r.box+1)}else r.box=Math.max(1,r.box>2?1:r.box);const d=parseD(today());d.setDate(d.getDate()+(ok?INTV[r.box]:0));r.due=ymd(d);r.last=today();S.srs[w.id]=r;S.days[today()]=(S.days[today()]||0)+1;save()}
+const isDue=w=>{const r=S.srs[w.id];return r&&r.due&&r.due<=today()};
+const isNew=w=>!S.srs[w.id];
+const learned=w=>(S.srs[w.id]?.box||0)>=4;
+function queue(){const D=deck();const due=D.filter(isDue).sort((a,b)=>rec(a).box-rec(b).box);const nw=D.filter(isNew).slice(0,10);return [...due,...nw]}
+function streak(){let n=0;const d=new Date();for(;;){if(S.days[ymd(d)]){n++;d.setDate(d.getDate()-1)}else{if(n===0&&ymd(d)===today()){d.setDate(d.getDate()-1);if(S.days[ymd(d)]){continue}}break}}return n}
+// ===== 音声 =====
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.accent;u.rate=S.rate;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(S.accent));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('この端末では読み上げできません')}}
+// ===== 学習 =====
+let Q=null;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function nextQ(){const q=queue();const D=deck();if(!D.length){Q=null;return}const w=q.length?q[0]:shuffle(D)[0];const m=S.mode;const other=shuffle(ALL().filter(x=>x.en!==w.en&&x.ja!==w.ja));const same=other.filter(x=>x.pos===w.pos);
+ Q={w,m,free:!q.length,done:null,flip:false};
+ if(m==='e2j'||m==='listen')Q.opts=shuffle([w.ja,...[...same,...other].slice(0,3).map(x=>x.ja)]);
+ if(m==='j2e')Q.opts=shuffle([w.en,...[...same,...other].slice(0,3).map(x=>x.en)]);
+ if(m==='spell'){Q.typed='';Q.tiles=shuffle([...w.en.replace(/[^a-zA-Z]/g,'')]).map((c,i)=>({c,i,used:false}))}
+ if(S.auto&&(m==='card'||m==='e2j'||m==='listen'))setTimeout(()=>speak(w.en),250)}
+function vStudy(){const q=queue();const D=deck();if(!Q||Q.m!==S.mode||!D.includes(Q.w))nextQ();
+ const head=`<div class="card"><div class="row"><select class="inp" id="deck" style="width:auto">${DECKS().map(([k,n])=>`<option value="${k}" ${S.deck===k?'selected':''}>${n}（${k==='my'?S.custom.length:k==='all'?BASE.length:BASE.filter(w=>'g'+w.g===k).length}）</option>`).join('')}</select><div class="seg">${[['card','カード'],['e2j','英→日'],['j2e','日→英'],['spell','スペル'],['listen','リスニング']].map(([k,n])=>`<button class="${S.mode===k?'on':''}" data-mode="${k}">${n}</button>`).join('')}</div><span class="sep"></span><span class="badge">今日の復習 ${D.filter(isDue).length}・新しい ${Math.min(10,D.filter(isNew).length)}</span></div></div>`;
+ if(!Q){$('#main').innerHTML=head+'<div class="card"><p class="muted">単語がありません。</p></div>';return}
+ const w=Q.w;let body='';const r=rec(w);const info=`<div class="small muted" style="text-align:center;margin-top:6px">${w.pos?w.pos+'詞':''}${w.g?'・中'+w.g:''}　${isNew(w)?'<span class="box" style="background:#dbeafe">はじめて</span>':`<span class="box" style="background:#dcfce7">レベル${r.box}</span>`}${Q.free?'　（今日の分はおわり。おまけの練習）':''}</div>`;
+ const fb=()=>Q.done==null?'':`<div style="text-align:center;margin-top:12px;font-size:20px">${Q.done?'<b style="color:#16a34a">○ 正解！</b>':'<b style="color:#dc2626">× </b>'} <b>${esc(w.en)}</b>　${esc(w.ja)}　<button class="btn sm" data-say="${esc(w.en)}">🔊</button><div class="small">${esc(w.ex)} ${w.ex?`<button class="btn sm ghost" data-say="${esc(w.ex)}">🔊</button>`:''}</div></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn main" data-act="next">つぎへ（Enter）</button></div>`;
+ if(S.mode==='card'){body=`<div class="flash" data-act="flip"><div class="en">${esc(w.en)}</div><div class="small">🔊 タップでめくる</div>${Q.flip?`<div class="ja" style="margin-top:12px">${esc(w.ja)}</div><div class="ex">${esc(w.ex)}</div>`:''}</div>${info}${Q.flip?`<div class="grade"><button class="btn warn" data-gr="0">まだ ✕</button><button class="btn main" data-gr="1">覚えた ○</button></div>`:`<div class="grade"><button class="btn" data-say="${esc(w.en)}">🔊 もう一度</button><button class="btn" data-act="flip">めくる</button></div>`}`}
+ else if(S.mode==='e2j'||S.mode==='listen'){body=`<div style="text-align:center">${S.mode==='listen'?`<button class="btn main" data-say="${esc(w.en)}" style="font-size:30px;padding:16px 30px">🔊 聞く</button><div class="small muted" style="margin-top:6px">聞こえた単語の意味は？</div>`:`<div style="font-size:44px;font-weight:900">${esc(w.en)} <button class="btn sm" data-say="${esc(w.en)}">🔊</button></div>`}</div>${info}<div class="opts" style="margin-top:12px">${Q.opts.map(o=>`<button class="btn ${Q.done!=null?(o===w.ja?'main':o===Q.pick?'warn':''):''}" data-op="${esc(o)}" ${Q.done!=null?'disabled':''}>${esc(o)}</button>`).join('')}</div>${fb()}`}
+ else if(S.mode==='j2e'){body=`<div style="text-align:center;font-size:34px;font-weight:900">${esc(w.ja)}</div>${info}<div class="opts" style="margin-top:12px">${Q.opts.map(o=>`<button class="btn ${Q.done!=null?(o===w.en?'main':o===Q.pick?'warn':''):''}" data-op="${esc(o)}" ${Q.done!=null?'disabled':''} style="font-size:22px">${esc(o)}</button>`).join('')}</div>${fb()}`}
+ else{const letters=w.en.replace(/[^a-zA-Z]/g,'');body=`<div style="text-align:center;font-size:30px;font-weight:900">${esc(w.ja)} <button class="btn sm" data-say="${esc(w.en)}">🔊</button></div>${info}<div class="slots" style="margin-top:12px">${[...letters].map((c,i)=>`<span style="${Q.done!=null?(Q.typed[i]===c?'color:#16a34a':'color:#dc2626'):''}">${esc(Q.typed[i]||'')}</span>`).join('')}</div>${Q.done==null?`<div class="tiles" style="margin-top:10px">${Q.tiles.map((t,k)=>`<button class="btn" data-tile="${k}" ${t.used?'disabled style="opacity:.25"':''}>${esc(t.c)}</button>`).join('')}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost" data-act="bs">⌫ 1字消す</button><button class="btn ghost" data-act="hintL">ヒント（1字）</button><span class="small muted">キーボードでも入力できます</span></div>`:''}${fb()}`}
+ $('#main').innerHTML=head+`<div class="card">${body}</div>`}
+function answer(ok,pick){if(Q.done!=null)return;Q.done=ok;Q.pick=pick;grade(Q.w,ok);if(!ok)speak(Q.w.en);render()}
+function typeL(c){if(!Q||Q.m!=='spell'||Q.done!=null)return;const letters=Q.w.en.replace(/[^a-zA-Z]/g,'');const t=Q.tiles.find(x=>!x.used&&x.c.toLowerCase()===c.toLowerCase());if(t)t.used=true;Q.typed+=t?t.c:c;if(Q.typed.length>=letters.length){answer(Q.typed.toLowerCase()===letters.toLowerCase())}else render()}
+// ===== 単語帳 =====
+function vList(){const D=deck();const st={n:D.length,l:D.filter(learned).length,s:D.filter(w=>!isNew(w)).length,d:D.filter(isDue).length};
+ $('#main').innerHTML=`<div class="card"><div class="row"><select class="inp" id="deck" style="width:auto">${DECKS().map(([k,n])=>`<option value="${k}" ${S.deck===k?'selected':''}>${n}</option>`).join('')}</select><span class="sep"></span><button class="btn ghost" data-act="printTest">単語テストを印刷</button></div>
+ <div class="stat" style="margin-top:10px"><div><b>${st.l}</b>覚えた（レベル4〜）</div><div><b>${st.s}</b>学習した</div><div><b>${st.n}</b>単語</div><div><b>${st.d}</b>今日の復習</div><div><b>${streak()}</b>日連続</div></div></div>
+ <div class="card wl"><table>${D.map(w=>{const r=rec(w);return `<tr><td><button class="btn sm ghost" data-say="${esc(w.en)}">🔊</button></td><td><b>${esc(w.en)}</b></td><td>${esc(w.ja)}</td><td class="small muted">${esc(w.pos||'')}</td><td>${isNew(w)?'<span class="box" style="background:#f1f5f9">未</span>':`<span class="box" style="background:${r.box>=4?'#dcfce7':'#fef9c3'}">Lv${r.box}</span>`}</td><td class="small muted">${r.due?'次 '+r.due.slice(5):''}</td>${S.deck==='my'?`<td><button class="btn sm ghost" data-delw="${w.id}">✕</button></td>`:''}</tr>`}).join('')}</table></div>`}
+function vMy(){$('#main').innerHTML=`<div class="card"><h2 style="margin-top:0">自分の単語帳</h2><p class="small">1行に1語：「英語,日本語」（タブ・｜区切りもOK。3つ目に例文）。教科書の新出単語やテスト範囲を貼りつけて作れます。</p><textarea class="inp w100" id="paste" rows="8" placeholder="environment,環境,We must protect the environment.&#10;reduce,減らす"></textarea><div class="row" style="margin-top:8px"><button class="btn main" data-act="addWords">追加する</button><button class="btn ghost" data-act="importCSV">CSVファイルから</button><button class="btn ghost" data-act="shareMy">リンクで配る</button><button class="btn ghost" data-act="clearMy">全部消す</button></div><div id="sl"></div></div>
+ <div class="card"><h3 style="margin-top:0">入っている単語（${S.custom.length}）</h3><div class="small">${S.custom.map(w=>esc(w.en)+' '+esc(w.ja)).join('　／　')||'まだありません'}</div></div>
+ <div class="card"><h3 style="margin-top:0">読み上げの設定</h3><div class="row"><div class="seg"><button class="${S.accent==='en-US'?'on':''}" data-acc="en-US">アメリカ</button><button class="${S.accent==='en-GB'?'on':''}" data-acc="en-GB">イギリス</button></div><span class="small">速さ</span><input type="range" id="rate" min=".5" max="1.3" step=".1" value="${S.rate}"><b>${S.rate}</b><label class="ck"><input type="checkbox" id="auto" ${S.auto?'checked':''}> 問題を出すとき自動で読む</label><button class="btn sm" data-say="Hello! Let's study English.">🔊 ためす</button></div></div>`}
+function addLines(txt){let n=0;txt.split(/\r?\n/).forEach(l=>{const a=l.split(/\t|,|｜|\|/).map(s=>s.trim());if(a[0]&&a[1]&&/[a-zA-Z]/.test(a[0])){if(!S.custom.some(w=>w.en===a[0])){S.custom.push({id:'c'+uid(),en:a[0],ja:a[1],ex:a[2]||'',pos:'',g:0});n++}}});save();return n}
+function render(){$('#tabs').innerHTML=[['study','学ぶ'],['list','単語一覧・記録'],['my','自分の単語帳・設定']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');({study:vStudy,list:vList,my:vMy})[S.tab]()}
+const ACT={flip(){if(!Q.flip){Q.flip=true;render()}else speak(Q.w.en)},next(){nextQ();render()},bs(){if(!Q.typed)return;const c=Q.typed.slice(-1);Q.typed=Q.typed.slice(0,-1);const t=[...Q.tiles].reverse().find(x=>x.used&&x.c===c);if(t)t.used=false;render()},
+ hintL(){const letters=Q.w.en.replace(/[^a-zA-Z]/g,'');let i=0;while(i<Q.typed.length&&Q.typed[i]===letters[i])i++;while(Q.typed.length>i)ACT.bs();typeL(letters[i]);Q.hinted=true},
+ addWords(){const n=addLines($('#paste').value);toast(n+'語追加しました');if(n){S.deck='my'}render()},async importCSV(){const f=await pickFile('.csv,.txt,.tsv');if(!f)return;const n=addLines(f.text);toast(n+'語追加しました');render()},
+ async clearMy(){if(await confirmBox('自分の単語帳を全部消しますか？','消す','warn')){S.custom=[];if(S.deck==='my')S.deck='g1';save();render()}},
+ async shareMy(){if(!S.custom.length){toast('単語がありません');return}const c=await pack(S.custom.map(w=>[w.en,w.ja,w.ex]));const url=shareURL('w',c);$('#sl').innerHTML=`<div class="card" style="background:#f8fafc;margin-top:8px"><div class="small" style="word-break:break-all">${esc(url)}</div><button class="btn sm" data-copy="${esc(url)}">コピー</button></div>`},
+ printTest(){const D=shuffle(deck()).slice(0,30);const half=Math.ceil(D.length/2);const A=D.slice(0,half),B=D.slice(half);printHTML(`<h2 style="margin:0 0 3mm">英単語テスト　<span style="font-size:11pt;font-weight:normal">名前（　　　　　　　）　　／${D.length}</span></h2><div style="display:flex;gap:8mm"><div style="flex:1"><h4>英語 → 日本語</h4>${A.map((w,i)=>`<div style="display:flex;border-bottom:1px solid #ccc;padding:2mm 0;font-size:12pt"><span style="width:8mm">${i+1}</span><span style="width:38mm">${esc(w.en)}</span><span style="flex:1"></span></div>`).join('')}</div><div style="flex:1"><h4>日本語 → 英語</h4>${B.map((w,i)=>`<div style="display:flex;border-bottom:1px solid #ccc;padding:2mm 0;font-size:12pt"><span style="width:8mm">${half+i+1}</span><span style="width:42mm">${esc(w.ja)}</span><span style="flex:1"></span></div>`).join('')}</div></div><div style="page-break-before:always"><h3>解答</h3><div style="columns:2;font-size:11pt">${D.map((w,i)=>`<div>${i+1}．${esc(w.en)}　${esc(w.ja)}</div>`).join('')}</div></div>`,'A4 portrait','14mm')}};
+document.addEventListener('click',e=>{const t=e.target;let el;
+ if(el=t.closest('[data-say]')){e.stopPropagation();speak(el.dataset.say);return}
+ if(el=t.closest('[data-copy]')){copyText(el.dataset.copy);return}
+ if(el=t.closest('[data-tab]')){S.tab=el.dataset.tab;save();render();return}
+ if(el=t.closest('[data-mode]')){S.mode=el.dataset.mode;Q=null;save();render();return}
+ if(el=t.closest('[data-gr]')){grade(Q.w,el.dataset.gr==='1');nextQ();render();return}
+ if(el=t.closest('[data-op]')){const v=el.dataset.op;answer(v===(S.mode==='j2e'?Q.w.en:Q.w.ja),v);return}
+ if(el=t.closest('[data-tile]')){const k=+el.dataset.tile;const tl=Q.tiles[k];if(tl.used)return;tl.used=true;Q.typed+=tl.c;const letters=Q.w.en.replace(/[^a-zA-Z]/g,'');if(Q.typed.length>=letters.length)answer(Q.typed.toLowerCase()===letters.toLowerCase());else render();return}
+ if(el=t.closest('[data-acc]')){S.accent=el.dataset.acc;save();render();return}
+ if(el=t.closest('[data-delw]')){S.custom=S.custom.filter(w=>w.id!==el.dataset.delw);save();render();return}
+ if(el=t.closest('[data-act]'))ACT[el.dataset.act]?.()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='deck'){S.deck=t.value;Q=null;save();render()}if(t.id==='auto'){S.auto=t.checked;save()}if(t.id==='rate'){S.rate=+t.value;save();render()}});
+document.addEventListener('keydown',e=>{if(S.tab!=='study'||!Q||['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;if(Q.done!=null&&e.key==='Enter'){ACT.next();return}if(Q.m==='spell'&&Q.done==null){if(/^[a-zA-Z]$/.test(e.key))typeL(e.key);else if(e.key==='Backspace')ACT.bs()}if(Q.m==='card'&&e.key===' '){e.preventDefault();ACT.flip()}});
+async function boot(){if(location.hash.startsWith('#w=')){try{const a=await unpack(location.hash.slice(3));let n=0;a.forEach(([en,ja,ex])=>{if(!S.custom.some(w=>w.en===en)){S.custom.push({id:'c'+uid(),en,ja,ex:ex||'',pos:'',g:0});n++}});S.deck='my';save();toast(`先生の単語帳から${n}語追加しました`);history.replaceState(null,'',location.pathname)}catch(e){toast('リンクを読めませんでした')}}render()}
+boot();registerSW();
+
+/* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
+(function(){const ft=document.querySelector('footer');if(!ft||ft.querySelector('.bk-btn'))return;
+const seg=location.pathname.split('/').filter(s=>s&&!/\.html?$/.test(s));const slug=decodeURIComponent(seg[seg.length-1]||'app');
+const mine=k=>k===slug||k.startsWith(slug+'.')||k.startsWith(slug+'-')||k.startsWith(slug+'_');
+const b=document.createElement('button');b.className='btn sm ghost bk-btn';b.textContent='💾 バックアップ';b.style.marginLeft='6px';ft.appendChild(b);
+b.onclick=async()=>{const keys=Object.keys(localStorage).filter(mine);const r=await dialogOpen('バックアップ',`<p>この端末に保存されている「${esc(document.title.split('｜')[0])}」のデータを、ファイルに書き出したり、書き出したファイルからもどしたりできます。</p><p class="small muted">いま保存されているデータ：${keys.length}件。写真など一部のアプリの画像は入りません。</p>`,[['とじる','ghost',0],['ファイルからもどす','',2],['書き出す','main',1]]);
+ if(r.v===1){const data={};keys.forEach(k=>data[k]=localStorage.getItem(k));const d=new Date();download(`${slug}_バックアップ_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`,JSON.stringify({app:slug,at:d.toISOString(),data}))}
+ if(r.v===2){const f=await pickFile('.json,application/json');if(!f)return;let o;try{o=JSON.parse(f.text)}catch(e){toast('読みこめないファイルです');return}if(!o||!o.data||(o.app&&o.app!==slug)){toast('このアプリのバックアップではありません');return}if(!await confirmBox('いまのデータをバックアップの内容に置きかえます。よろしいですか？','もどす'))return;Object.keys(localStorage).filter(mine).forEach(k=>localStorage.removeItem(k));Object.entries(o.data).forEach(([k,v])=>{if(mine(k))localStorage.setItem(k,v)});location.reload()}}})();
+</script>
+<script>/*ZM ぞえもんのマーク*/(function(){if(document.querySelector('.zm-badge,.zm-foot'))return;const I='data:image/webp;base64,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';const st=document.createElement('style');st.textContent='.zm-badge{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:2px 10px 2px 2px;border:1px solid #e7e5e4;border-radius:999px;background:#fff;color:#57534e;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}.zm-badge img{width:28px;height:28px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-foot{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#78716c}.zm-foot img{width:22px;height:22px;border-radius:50%;border:1px solid #d6d3d1;display:block}.zm-badge,.zm-foot a{text-decoration:none!important;cursor:pointer}.zm-badge{color:#57534e!important}.zm-foot a{display:inline-flex;align-items:center;gap:6px;color:inherit!important;padding:6px 8px}.zm-badge:focus-visible,.zm-foot a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}@media print{.zm-badge,.zm-foot{display:none!important}}';document.head.appendChild(st);const h=document.querySelector('header.top');if(h){const b=document.createElement('a');b.className='zm-badge';b.href='https://www.instagram.com/zoemon123/';b.target='_blank';b.rel='noopener noreferrer';b.title='ぞえもんのInstagramをひらく';b.innerHTML='<img src="'+I+'" alt="ぞえもん">ぞえもん';h.appendChild(b)}const f=document.querySelector('footer');if(f){const d=document.createElement('div');d.className='zm-foot';d.innerHTML='<a href="https://www.instagram.com/zoemon123/" target="_blank" rel="noopener noreferrer" title="ぞえもんのInstagramをひらく"><img src="'+I+'" alt=""><span>ぞえもんの先生アプリ　© 2026 zoemon-lab</span></a>';f.appendChild(d)}})();/*/ZM*/</script>
+</body>
+</html>

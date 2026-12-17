@@ -1,0 +1,27 @@
+{
+  "name": "タンゴチョウ｜英単語帳",
+  "short_name": "タンゴチョウ",
+  "description": "中学で習う英単語約240語（学年・品詞・例文つき）と、自分で作る単語帳（貼りつけ・CSV読みこみ）。学び方は「カード（めくる）」「4択（英→日・日→英）」「スペル（文字をならべる／キーボード）」「リスニング（聞いて選ぶ）」。答えのたびに次に",
+  "id": "/tango-chou/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#0891b2",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
